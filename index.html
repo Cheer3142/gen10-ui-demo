@@ -68,7 +68,8 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 #log li{padding:3px 0;border-bottom:1px solid var(--line)}
 #log li:first-child{color:var(--ink)}
 #load{color:var(--soft);font-size:15px;padding:40px 0;text-align:center}
-#comments{margin-top:28px}#comments p{margin:0 0 14px;font-size:14px;color:var(--soft);max-width:80ch}
+#comments{margin-top:28px}#cform{display:grid;gap:12px;max-width:80ch}#cform label{display:grid;gap:4px;font-size:14px;color:var(--soft)}#cform input:not([type=checkbox]),#cform textarea{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}#cform textarea{resize:vertical}#cform .check{display:flex;align-items:center;gap:8px}#cform .check input{width:18px;height:18px;accent-color:var(--acc)}#cform .trap{position:absolute;left:-9999px}#cform .row{margin:0}#clist{list-style:none;margin:20px 0 0;padding:0;max-width:80ch}#clist li{border-top:1px solid var(--line);padding:12px 0}#clist .who{font-weight:600}#clist time,#clist .scr{font-size:14px;color:var(--soft)}#clist time{margin-left:8px}#clist .txt{white-space:pre-wrap;overflow-wrap:anywhere}#clist .scr{overflow-wrap:anywhere}#clist li:first-child{border-top:0;padding-top:0}@media(min-width:901px){#comments{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px}#comments h2,#comments>p{grid-column:1/-1}#clist{margin:0;max-height:420px;overflow:auto}}
+#comments p{margin:0 0 14px;font-size:14px;color:var(--soft);max-width:80ch}
 .foot{margin-top:28px;color:var(--soft);font-size:14px;max-width:80ch}
 /* the screen stays in sight while the controls are used */
 @media(min-width:901px){.view{position:sticky;top:16px}.dev{max-width:clamp(340px,calc((100svh - 410px)*1.17),560px)}}
@@ -135,8 +136,15 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 </div>
 <section class="panel" id="comments">
 <h2>Comments</h2>
-<p>What is unclear or should change, and why? Comments are public (GitHub account needed).</p>
-<div class="giscus"></div>
+<p>What is unclear or should change, and why? No account needed; comments are public.</p>
+<form id="cform">
+<label>Name (optional)<input id="cname" maxlength="60" autocomplete="name"></label>
+<label>Comment<textarea id="ctext" rows="4" maxlength="2000" required></textarea></label>
+<label class="trap" aria-hidden="true">Website<input id="cweb" tabindex="-1" autocomplete="off"></label>
+<label class="check"><input type="checkbox" id="cscreen" checked>Add the current screen</label>
+<div class="row"><button class="btn" id="csend">Post comment</button><span id="cmsg" role="status"></span></div>
+</form>
+<ol id="clist"></ol>
 </section>
 <p class="foot">Screens are drawn by the firmware UI code (Cheer3142/firmware-core, feat/one-gen10-ui). Plots are sample data and the housing is only a drawing.</p>
 </main>
@@ -582,7 +590,7 @@ function bindPad(id, inp){
 bindPad('pL', 'L'); bindPad('pM', 'M'); bindPad('pR', 'R');
 addEventListener('keydown', e => {
   const t = e.target instanceof Element ? e.target : null;
-  if (t && (t.closest('select') || (e.key === 'Enter' && t.closest('button')))) return;
+  if (t && (t.closest('select, input, textarea') || (e.key === 'Enter' && t.closest('button')))) return;
   const k = {ArrowLeft:'L',ArrowRight:'R',ArrowDown:'M',Enter:'M',h:'H',H:'H'}[e.key];
   if (k) { e.preventDefault(); press(k); }
 });
@@ -611,20 +619,40 @@ $('copy').onclick = async () => {
 };
 
 // ---- comments
-// giscus keeps them in the Discussions of the demo repository. A page opened
-// from a file has no comment box, only the link to the online page.
-{
-  const box = document.querySelector('.giscus');
-  if (location.protocol.startsWith('http')) {
-    const s = document.createElement('script');
-    const set = {repo:'Cheer3142/gen10-ui-demo', 'repo-id':'R_kgDOWlsuQg', category:'Announcements', 'category-id':'DIC_kwDOWlsuQs4DOoc4',
-      mapping:'specific', term:'ONE Gen 10 UI feedback', strict:'1', 'reactions-enabled':'1', 'emit-metadata':'0',
-      'input-position':'top', theme:'preferred_color_scheme', lang:'en'};
-    for (const [k, v] of Object.entries(set)) s.setAttribute('data-' + k, v);
-    s.src = 'https://giscus.app/client.js'; s.crossOrigin = 'anonymous'; s.async = true;
-    box.append(s);
-  } else box.innerHTML = '<a class="btn alt" href="https://cheer3142.github.io/gen10-ui-demo/#comments" target="_blank" rel="noopener">Comment on the online page</a>';
+// Kept in a Google Sheet behind the script build/comments.gs.
+const COMMENTS_URL = 'https://script.google.com/macros/s/AKfycbyZI01vv7_zpsRA3bMOrplJyG1U7CMIecI_grT1Q-MvdLIzTuwrA175twG9whIua7Bv6g/exec';
+function listComments(all){
+  const el = (cls, text, tag = 'div') => { const d = document.createElement(tag); d.className = cls; d.textContent = text; return d; };
+  $('clist').replaceChildren(...all.slice().reverse().map(c => {
+    const li = document.createElement('li'), head = document.createElement('div'), day = new Date(c.time);
+    head.append(el('who', c.name || 'Anonymous', 'span'));
+    if (!isNaN(day)) head.append(el('', day.toLocaleString('en-GB', {dateStyle:'medium', timeStyle:'short'}), 'time'));
+    li.append(head, el('txt', c.text));
+    if (c.screen) li.append(el('scr', c.screen));
+    return li;
+  }));
+  if (!all.length) $('clist').append(el('scr', 'No comments yet.', 'li'));
 }
+async function callComments(options){
+  const answer = await (await fetch(COMMENTS_URL, options)).json();
+  if (!answer.ok) throw new Error(answer.error);
+  if (answer.comments) listComments(answer.comments);
+}
+$('cform').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('ctext').value.trim();
+  if (!text) { $('cmsg').textContent = 'Write a comment first.'; return; }
+  $('csend').disabled = true; $('cmsg').textContent = 'Posting…';
+  try {
+    // A plain text body needs no CORS preflight, which Apps Script does not answer.
+    await callComments({method:'POST', body:JSON.stringify({name:$('cname').value, text, screen:$('cscreen').checked ? details() : '', website:$('cweb').value})});
+    $('ctext').value = ''; $('cmsg').textContent = 'Posted, thank you.';
+  } catch (err) {
+    $('cmsg').textContent = `Not posted, your text is still here. ${err instanceof TypeError || err instanceof SyntaxError ? 'Check the connection and try again.' : err.message}`;
+  }
+  $('csend').disabled = false;
+};
+callComments().catch(() => { $('clist').textContent = 'The comments could not be loaded.'; });
 
 // ---- controls
 function chips(el, list, cur, pick){
