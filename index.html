@@ -61,7 +61,7 @@ kbd{font:600 13px Inter,sans-serif;background:var(--chip);border:1px solid var(-
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--soft)}
 .btn{min-height:40px;border:0;background:var(--acc);color:#fff;border-radius:8px;padding:6px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
 .btn.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
-.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 12px}
 .sets label{font-size:13px;color:var(--soft);display:grid;gap:3px}
 select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:4px 6px}
 #log{margin:0;padding:0;list-style:none;font-size:14px;color:var(--soft);max-height:150px;overflow:auto}
@@ -70,6 +70,17 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 #load{color:var(--soft);font-size:15px;padding:40px 0;text-align:center}
 #comments{margin-top:28px}#comments p{margin:0 0 14px;font-size:14px;color:var(--soft);max-width:80ch}
 .foot{margin-top:28px;color:var(--soft);font-size:14px;max-width:80ch}
+/* the screen stays in sight while the controls are used */
+@media(min-width:901px){.view{position:sticky;top:16px}.dev{max-width:clamp(340px,calc((100svh - 410px)*1.17),560px)}}
+@media(max-width:900px){.wrap{display:block}.view{display:contents}.wrap>section+section{margin-top:22px}.big figcaption{display:none}}
+@media(max-width:900px) and (min-height:600px){.big{position:sticky;top:0;z-index:2;width:auto;margin:14px 0 0;padding:6px 0;background:var(--bg)}.big .bevel{width:fit-content;margin:0 auto}}
+@media(pointer:coarse){.hint{display:none}.btn,.chips button,select{min-height:44px}}
+.card a{color:inherit;text-underline-offset:3px}
+:root{--focus:light-dark(#0b7a5c,#5fd0ae);accent-color:var(--acc);caret-color:var(--focus)}
+::selection{background:var(--acc);color:#fff}
+:is(a,button,select,input,textarea):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(hover:hover){.btn:hover{filter:brightness(1.12)}.btn.alt:hover,.chips button:not([aria-pressed=true]):hover{filter:none;border-color:var(--soft)}}
+.btn:disabled{opacity:.6;cursor:default}
 @media (prefers-reduced-motion:reduce){.pad{transition:none}}
 </style>
 </head>
@@ -79,12 +90,12 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 <h1>ONE Gen 10 screen and LED bar</h1>
 <p>Press the pads under the screen, or change the readings, to see how it reacts.</p>
 <div class="fb">
-<div class="row"><button class="btn alt" id="copy">Copy screen details</button><a class="btn alt" href="https://jari.openair.foundation/work-items/AGFW-931" target="_blank" rel="noopener">Leave feedback</a></div>
-<p class="card">Card AGFW-931: [one] Collect feedback on the ONE Gen 10 UI</p>
+<div class="row"><a class="btn" href="#comments">Write a comment</a><button class="btn alt" id="copy">Copy screen details</button></div>
+<p class="card">Card: <a href="https://jari.openair.foundation/work-items/AGFW-931" target="_blank" rel="noopener">[one] Collect feedback on the ONE Gen 10 UI</a></p>
 </div>
 </header>
 <div class="wrap">
-<section>
+<section class="view">
 <div class="dev" id="dev">
 <div class="leds" id="leds"></div>
 <div class="screen bevel"><div class="glass"><canvas id="cv" width="250" height="122" aria-label="E-paper screen"></canvas><div class="glow" id="glow"></div></div></div>
@@ -409,7 +420,7 @@ function drawSmall(){
   sm.drawImage(x4, 0, 0, cv.width, cv.height);
 }
 function fit(){
-  const r = window.devicePixelRatio || 1, room = $('bigbox').parentElement.clientWidth - (innerWidth <= 480 ? 20 : 34);
+  const r = window.devicePixelRatio || 1, room = ($('bigbox').parentElement.clientWidth || document.querySelector('.wrap').clientWidth) - (innerWidth <= 480 ? 20 : 34);
   const k = Math.max(1, Math.min(Math.floor(room * r / W), Math.ceil(3 * r)));
   big.style.width = W * k / r + 'px'; big.style.height = H * k / r + 'px';
   const w = Math.max(1, Math.round(cv.clientWidth * r)), h = Math.max(1, Math.round(cv.clientHeight * r));
