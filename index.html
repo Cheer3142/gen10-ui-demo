@@ -57,6 +57,7 @@ kbd{font:600 13px Inter,sans-serif;background:var(--chip);border:1px solid var(-
 .chips i{width:10px;height:10px;border-radius:50%;flex:none}
 .lbl{font-size:14px;color:var(--soft);margin:14px 0 6px}
 .lbl:first-of-type{margin-top:0}
+.fb{margin-top:18px}.fb p{margin:0;font-size:14px;color:var(--soft)}.fb .row{margin:10px 0 8px}a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--soft)}
 .btn{min-height:40px;border:0;background:var(--acc);color:#fff;border-radius:8px;padding:6px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
 .btn.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
@@ -91,6 +92,11 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 </div>
 <figure class="big" id="bigbox"><div class="bevel"><div class="glass"><canvas id="big" width="250" height="122" aria-label="E-paper screen, enlarged"></canvas></div></div><figcaption>The same screen, enlarged</figcaption></figure>
 <p class="hint">Keys: <kbd>&larr;</kbd> left, <kbd>Enter</kbd> or <kbd>&darr;</kbd> middle, <kbd>&rarr;</kbd> right, <kbd>H</kbd> or hold the middle pad for 1 s to go back. Hold the left or right pad to repeat.</p>
+<div class="fb">
+<p>Something unclear? Copy the screen details and paste them into your comment.</p>
+<div class="row"><button class="btn alt" id="copy">Copy screen details</button><a class="btn alt" href="https://jari.openair.foundation/work-items/AGFW-931" target="_blank" rel="noopener">Leave feedback</a></div>
+<p class="card">Card AGFW-931: [one] Collect feedback on the ONE Gen 10 UI</p>
+</div>
 <div id="load">Loading frames…</div>
 </section>
 <section>
@@ -564,6 +570,29 @@ addEventListener('keydown', e => {
   const k = {ArrowLeft:'L',ArrowRight:'R',ArrowDown:'M',Enter:'M',h:'H',H:'H'}[e.key];
   if (k) { e.preventDefault(); press(k); }
 });
+
+// ---- feedback
+// One line that names the screen shown and the state behind it.
+function details(){
+  const group = ['', 'Display', 'Network', 'Maintenance', 'Display > Home views'][st.group];
+  const page = {boot:'Start-up', touch:'Touch test', about:'About', choice:'WiFi setup, app or hotspot',
+    wifi:`WiFi setup, ${st.hot ? 'hotspot' : 'app'}`, home:`Home, ${VIEWNAME[st.view]}`,
+    settings:['Settings', group, ITEMNAME[items()[st.item]]].filter(Boolean).join(' > '),
+    confirm:`Confirm, ${ITEMNAME[st.citem]}`, status:ITEMNAME[st.sitem]}[st.screen];
+  return [`Screen: ${page}${alert ? ' (unhealthy alert)' : ''}`, `Layout: ${NAMES.minimal[S.minimal]}`, `Theme: ${NAMES.dark[S.dark]}`,
+    `CO2: ${M.co2[ci]} ppm`, `PM2.5: ${M.pm[pi]} µg/m³`, `Connection: ${S.offline ? 'Offline' : NETS.find(x => x[1] === net)[0]}`].join(' | ');
+}
+$('copy').onclick = async () => {
+  const text = details();
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch {
+    const a = document.createElement('textarea');
+    a.value = text; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove();
+  }
+  $('copy').textContent = ok ? 'Copied' : 'Could not copy';
+  log(ok ? `Copied: ${text}` : text);
+  setTimeout(() => { $('copy').textContent = 'Copy screen details'; }, 1600);
+};
 
 // ---- controls
 function chips(el, list, cur, pick){
