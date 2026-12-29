@@ -68,6 +68,7 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 #log li{padding:3px 0;border-bottom:1px solid var(--line)}
 #log li:first-child{color:var(--ink)}
 #load{color:var(--soft);font-size:15px;padding:40px 0;text-align:center}
+#comments{margin-top:28px}#comments p{margin:0 0 14px;font-size:14px;color:var(--soft);max-width:80ch}
 .foot{margin-top:28px;color:var(--soft);font-size:14px;max-width:80ch}
 @media (prefers-reduced-motion:reduce){.pad{transition:none}}
 </style>
@@ -122,6 +123,11 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 </div>
 </section>
 </div>
+<section class="panel" id="comments">
+<h2>Comments</h2>
+<p>Tell us what is unclear or should change, and why. Comments are public and need a GitHub account. Use "Copy screen details" at the top to say which screen you mean.</p>
+<div class="giscus"></div>
+</section>
 <p class="foot">Rendered from products/one-gen10 on the fork Cheer3142/firmware-core, branch feat/one-gen10-ui. The page picks a frame for each state; readings are limited to the values above, the history plots are sample data ending at 20:00 on a Monday, and the monitor housing is a drawing, not the Gen 10 enclosure.</p>
 </main>
 <script src="data.js"></script>
@@ -593,6 +599,22 @@ $('copy').onclick = async () => {
   log(ok ? `Copied: ${text}` : text);
   setTimeout(() => { $('copy').textContent = 'Copy screen details'; }, 1600);
 };
+
+// ---- comments
+// giscus keeps them in the Discussions of the demo repository. A page opened
+// from a file has no comment box, only the link to the online page.
+{
+  const box = document.querySelector('.giscus');
+  if (location.protocol.startsWith('http')) {
+    const s = document.createElement('script');
+    const set = {repo:'Cheer3142/gen10-ui-demo', 'repo-id':'R_kgDOWlsuQg', category:'Announcements', 'category-id':'DIC_kwDOWlsuQs4DOoc4',
+      mapping:'specific', term:'ONE Gen 10 UI feedback', strict:'1', 'reactions-enabled':'1', 'emit-metadata':'0',
+      'input-position':'top', theme:'preferred_color_scheme', lang:'en'};
+    for (const [k, v] of Object.entries(set)) s.setAttribute('data-' + k, v);
+    s.src = 'https://giscus.app/client.js'; s.crossOrigin = 'anonymous'; s.async = true;
+    box.append(s);
+  } else box.innerHTML = '<a class="btn alt" href="https://cheer3142.github.io/gen10-ui-demo/#comments" target="_blank" rel="noopener">Comment on the online page</a>';
+}
 
 // ---- controls
 function chips(el, list, cur, pick){
