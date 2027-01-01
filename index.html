@@ -82,6 +82,8 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 .shot canvas{flex:none;width:150px;height:auto;aspect-ratio:250/122}.shot b{display:block;color:var(--ink);font-weight:600}.shot span{overflow-wrap:anywhere}
 @media(hover:hover){.shot:hover{border-color:var(--soft)}}
 @media(max-width:480px){.shot canvas{width:110px}}
+.reply{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--chip);white-space:pre-wrap;overflow-wrap:anywhere}.reply b{font-weight:600;margin-right:8px}
+.stat{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 9px;font-size:13px;line-height:20px;color:var(--soft)}.stat.done{background:var(--acc);border-color:var(--acc);color:#fff}
 #cform{align-content:start}#back{margin-top:10px}.wrap{scroll-margin-top:16px}
 /* the screen stays in sight while the controls are used */
 @media(min-width:901px){.view{position:sticky;top:16px}.dev{max-width:clamp(340px,calc((100svh - 410px)*1.17),560px)}}
@@ -731,6 +733,13 @@ function listComments(all){
       pictures.push([canvas, r]);
       li.append(b);
     } else if (c.screen) li.append(el('scr', c.screen));
+    if (c.reply || c.status) {
+      const a = el('reply', '');
+      a.append(el('', 'Reply from Cheer', 'b'));
+      if (c.status) a.append(el(c.status === 'Done' ? 'stat done' : 'stat', c.status, 'span'));
+      if (c.reply) a.append(el('', c.reply));
+      li.append(a);
+    }
     return li;
   }));
   drawPictures();
