@@ -75,7 +75,7 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 #log li{padding:3px 0;border-bottom:1px solid var(--line)}
 #log li:first-child{color:var(--ink)}
 #load{color:var(--soft);font-size:15px;padding:40px 0;text-align:center}
-#comments{margin-top:28px}#cform{display:grid;gap:12px;max-width:80ch}#cform label{display:grid;gap:4px;font-size:14px;color:var(--soft)}#cform input:not([type=checkbox]),#cform textarea{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}#cform textarea{resize:vertical}#cform .check{display:flex;align-items:center;gap:8px}#cform .check input{width:18px;height:18px;accent-color:var(--acc)}#cform .trap{position:absolute;left:-9999px}#cform .row{margin:0}#clist{list-style:none;margin:20px 0 0;padding:0;max-width:80ch}#clist li{border-top:1px solid var(--line);padding:12px 0}#clist .who{font-weight:600}#clist time,#clist .scr{font-size:14px;color:var(--soft)}#clist time{margin-left:8px}#clist .txt{white-space:pre-wrap;overflow-wrap:anywhere}#clist .scr{overflow-wrap:anywhere}#clist li:first-child{border-top:0;padding-top:0}@media(min-width:901px){#comments{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px}#comments h2,#comments>p{grid-column:1/-1}#clist{margin:0;max-height:420px;overflow:auto}}
+#comments{margin-top:28px}#cform,#rform{display:grid;gap:12px;max-width:80ch}#cform label,#rform label{display:grid;gap:4px;font-size:14px;color:var(--soft)}#cform input:not([type=checkbox]),#cform textarea,#rform input,#rform textarea{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}#cform textarea,#rform textarea{resize:vertical}#cform .check{display:flex;align-items:center;gap:8px}#cform .check input{width:18px;height:18px;accent-color:var(--acc)}.trap{position:absolute;left:-9999px}#cform .row,#rform .row{margin:0}#clist{list-style:none;margin:20px 0 0;padding:0;max-width:80ch}#clist>li{border-top:1px solid var(--line);padding:12px 0}#clist .who{font-weight:600}#clist time,#clist .scr{font-size:14px;color:var(--soft)}#clist time{white-space:nowrap}#clist .hd{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}#clist .txt{white-space:pre-wrap;overflow-wrap:anywhere}#clist .scr{overflow-wrap:anywhere}#clist>li:first-child{border-top:0;padding-top:0}@media(min-width:901px){#comments{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px}#comments h2,#comments>p{grid-column:1/-1}#clist{margin:0;max-height:420px;overflow:auto}}
 #comments p{margin:0 0 14px;font-size:14px;color:var(--soft);max-width:80ch}
 .foot{margin-top:28px;color:var(--soft);font-size:14px;max-width:80ch}
 .shot{display:flex;gap:12px;align-items:center;width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--soft);font:14px/1.45 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
@@ -83,6 +83,9 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 @media(hover:hover){.shot:hover{border-color:var(--soft)}}
 @media(max-width:480px){.shot canvas{width:110px}}
 .reply{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--chip);white-space:pre-wrap;overflow-wrap:anywhere}.reply b{font-weight:600;margin-right:8px}
+.replies{list-style:none;margin:0;padding:0}.reply{margin-left:20px}
+.acts{display:flex;flex-wrap:wrap;gap:0 18px;margin:4px 0 0 20px}.rbtn,.fold{min-height:40px;padding:0;border:0;background:none;color:var(--ink);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#rform{margin:10px 0 4px 20px}
 .stat{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 9px;font-size:13px;line-height:20px;color:var(--soft)}.stat.done{background:var(--acc);border-color:var(--acc);color:#fff}
 #cform{align-content:start}#back{margin-top:10px}.wrap{scroll-margin-top:16px}
 /* the screen stays in sight while the controls are used */
@@ -108,7 +111,7 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 <div class="fb">
 <div class="row"><a class="btn" href="#comments">Write a comment</a><button class="btn alt" id="copy">Copy screen details</button></div>
 <p class="card">Card: <a href="https://jari.openair.foundation/work-items/AGFW-931" target="_blank" rel="noopener">[one] Collect feedback on the ONE Gen 10 UI</a></p>
-<p class="card">Last updated: <time id="updated" datetime="2027-01-01T10:21:32+07:00">2027-01-01</time> (clearer Offline mode and Cloud questions, network problem icon, hotspot password, screen updates every 5 minutes)</p>
+<p class="card">Last updated: <time id="updated" datetime="2027-01-01T11:16:09+07:00">2027-01-01</time> (comments can be replied to, clearer Offline mode and Cloud questions, network problem icon, hotspot password, screen updates every 5 minutes)</p>
 </div>
 </header>
 <div class="wrap">
@@ -159,7 +162,7 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 </div>
 <section class="panel" id="comments">
 <h2>Comments</h2>
-<p>What is unclear or should change, and why? No account needed; comments are public. Click a screen in a comment to open it.</p>
+<p>What is unclear or should change, and why? No account needed; comments are public. Click a screen in a comment to open it, or Reply to answer it.</p>
 <form id="cform">
 <label>Name (optional)<input id="cname" maxlength="60" autocomplete="name"></label>
 <label>Comment<textarea id="ctext" rows="4" maxlength="2000" required></textarea></label>
@@ -343,7 +346,7 @@ function boot(){
   const my = ++flow;
   const next = () => {
     if (my !== flow) return;
-    if (i === steps.length) { 
+    if (i === steps.length) {
       busy = false; ledSeq = null; lastTouch = Date.now(); grades = {co2:0, pm:0}; slot = -1;
       if (ask) { Object.assign(st, {screen:'confirm', citem:12, yes:1, fromBoot:1}); return draw('full', 'Start-up done, no saved network: set up WiFi?'); }
       st.screen = 'home'; return draw('full', 'Start-up done: Home');
@@ -712,15 +715,27 @@ $('copy').onclick = async () => {
 // Kept in a Google Sheet behind the script build/comments.gs.
 const COMMENTS_URL = 'https://script.google.com/macros/s/AKfycbyZI01vv7_zpsRA3bMOrplJyG1U7CMIecI_grT1Q-MvdLIzTuwrA175twG9whIua7Bv6g/exec';
 let pictures = [];
+// The one reply form, moved under the comment it answers; replying holds that
+// comment's id, or '' while the form is closed.
+let replying = '';
+const unfolded = new Set(); // ids of the comments whose replies are shown
+const rform = document.createElement('form');
+rform.id = 'rform';
+rform.innerHTML = `<label>Name (optional)<input id="rname" maxlength="60" autocomplete="name"></label>
+<label>Reply<textarea id="rtext" rows="3" maxlength="2000" required></textarea></label>
+<label class="trap" aria-hidden="true">Website<input id="rweb" tabindex="-1" autocomplete="off"></label>
+<div class="row"><button class="btn" id="rsend">Post reply</button><button type="button" class="btn alt" id="rcancel">Cancel</button><span id="rmsg" role="status"></span></div>`;
 function drawPictures(){
   if (frames) for (const [canvas, r] of pictures.splice(0)) picture(canvas, r);
 }
 function listComments(all){
   pictures = [];
+  rform.remove();
   const el = (cls, text, tag = 'div') => { const d = document.createElement(tag); d.className = cls; d.textContent = text; return d; };
   $('clist').replaceChildren(...all.slice().reverse().map(c => {
-    const li = document.createElement('li'), head = document.createElement('div'), day = new Date(c.time);
+    const li = document.createElement('li'), head = el('hd', ''), day = new Date(c.time);
     head.append(el('who', c.name || 'Anonymous', 'span'));
+    if (c.status) head.append(el(c.status === 'Done' ? 'stat done' : 'stat', c.status, 'span'));
     if (!isNaN(day)) head.append(el('', day.toLocaleString('en-GB', {dateStyle:'medium', timeStyle:'short'}), 'time'));
     li.append(head, el('txt', c.text));
     const r = c.screen && readDetails(c.screen);
@@ -740,17 +755,63 @@ function listComments(all){
       pictures.push([canvas, r]);
       li.append(b);
     } else if (c.screen) li.append(el('scr', c.screen));
-    if (c.reply || c.status) {
+    if (c.reply) {
       const a = el('reply', '');
       a.append(el('', 'Reply from Cheer', 'b'));
-      if (c.status) a.append(el(c.status === 'Done' ? 'stat done' : 'stat', c.status, 'span'));
-      if (c.reply) a.append(el('', c.reply));
+      a.append(el('', c.reply));
       li.append(a);
     }
+    const acts = el('acts', '');
+    if (c.replies?.length) {
+      const list = el('replies', '', 'ol'), fold = el('fold', '', 'button'), n = c.replies.length;
+      const show = on => {
+        list.hidden = !on; fold.setAttribute('aria-expanded', on);
+        fold.textContent = on ? 'Hide replies' : `Show ${n} ${n === 1 ? 'reply' : 'replies'}`;
+        if (on) unfolded.add(c.id); else unfolded.delete(c.id);
+      };
+      fold.type = 'button'; fold.onclick = () => show(list.hidden);
+      show(unfolded.has(c.id));
+      acts.append(fold);
+      list.append(...c.replies.map(x => {
+        const a = el('reply', '', 'li'), day = new Date(x.time);
+        a.append(el('', x.name || 'Anonymous', 'b'));
+        if (!isNaN(day)) a.append(el('', day.toLocaleString('en-GB', {dateStyle:'medium', timeStyle:'short'}), 'time'));
+        a.append(el('', x.text));
+        return a;
+      }));
+      li.append(list);
+    }
+    if (c.id) {
+      const b = el('rbtn', 'Reply', 'button');
+      b.type = 'button'; b.dataset.id = c.id;
+      b.setAttribute('aria-label', `Reply to ${c.name ? c.name + '’s' : 'this'} comment`);
+      b.onclick = () => openReply(c.id);
+      acts.append(b);
+      if (c.id === replying) b.hidden = true;
+    }
+    li.append(acts);
+    if (c.id && c.id === replying) li.append(rform);
     return li;
   }));
   drawPictures();
   if (!all.length) $('clist').append(el('scr', 'No comments yet.', 'li'));
+}
+const replyButton = id => [...document.querySelectorAll('.rbtn')].find(b => b.dataset.id === id);
+function openReply(id){
+  closeReply();
+  const b = replyButton(id);
+  b.parentElement.querySelector('.fold[aria-expanded=false]')?.click(); // read the replies before adding one
+  replying = id; b.hidden = true; b.parentElement.after(rform);
+  $('rname').value ||= $('cname').value;
+  $('rtext').focus({preventScroll:true});
+  rform.scrollIntoView({block:'nearest'});
+}
+// Takes the form away and keeps what was typed in it; returns the Reply button.
+function closeReply(){
+  const b = replyButton(replying);
+  if (b) b.hidden = false;
+  replying = ''; rform.remove();
+  return b;
 }
 async function callComments(options){
   const answer = await (await fetch(COMMENTS_URL, options)).json();
@@ -770,6 +831,29 @@ $('cform').onsubmit = async e => {
     $('cmsg').textContent = `Not posted, your text is still here. ${err instanceof TypeError || err instanceof SyntaxError ? 'Check the connection and try again.' : err.message}`;
   }
   $('csend').disabled = false;
+};
+rform.onsubmit = async e => {
+  e.preventDefault();
+  const id = replying, msg = rform.querySelector('#rmsg'), send = rform.querySelector('#rsend'), input = rform.querySelector('#rtext');
+  const text = input.value.trim();
+  if (!text) { msg.textContent = 'Write a reply first.'; return; }
+  send.disabled = true; msg.textContent = 'Posting…';
+  try {
+    const top = $('clist').scrollTop;
+    unfolded.add(id);
+    await callComments({method:'POST', body:JSON.stringify({name:rform.querySelector('#rname').value, text, replyTo:id, website:rform.querySelector('#rweb').value})});
+    input.value = ''; msg.textContent = '';
+    if (replying === id) closeReply()?.focus({preventScroll:true});
+    $('clist').scrollTop = top;
+    $('cmsg').textContent = 'Reply posted, thank you.';
+  } catch (err) {
+    msg.textContent = `Not posted, your text is still here. ${err instanceof TypeError || err instanceof SyntaxError ? 'Check the connection and try again.' : err.message}`;
+  }
+  send.disabled = false;
+};
+rform.querySelector('#rcancel').onclick = () => {
+  rform.querySelector('#rtext').value = ''; rform.querySelector('#rmsg').textContent = '';
+  closeReply()?.focus({preventScroll:true});
 };
 $('updated').textContent = new Date($('updated').dateTime).toLocaleString('en-GB', {dateStyle:'medium', timeStyle:'short'});
 callComments().catch(() => { $('clist').textContent = 'The comments could not be loaded.'; });
