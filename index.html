@@ -108,7 +108,7 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 <div class="fb">
 <div class="row"><a class="btn" href="#comments">Write a comment</a><button class="btn alt" id="copy">Copy screen details</button></div>
 <p class="card">Card: <a href="https://jari.openair.foundation/work-items/AGFW-931" target="_blank" rel="noopener">[one] Collect feedback on the ONE Gen 10 UI</a></p>
-<p class="card">Last updated: <time id="updated" datetime="2026-12-30T11:20:01+07:00">2026-12-30</time> (first comments applied, larger buttons on phones)</p>
+<p class="card">Last updated: <time id="updated" datetime="2027-01-01T10:21:32+07:00">2027-01-01</time> (clearer Offline mode and Cloud questions, network problem icon, hotspot password, screen updates every 5 minutes)</p>
 </div>
 </header>
 <div class="wrap">
@@ -139,10 +139,10 @@ select{font:15px Inter,sans-serif;min-height:38px;border-radius:7px;border:1px s
 <h2>Readings</h2>
 <div class="lbl">CO2 (ppm)</div><div class="chips" id="cCo2"></div>
 <div class="lbl">PM2.5 (µg/m³)</div><div class="chips" id="cPm"></div>
-<div class="row"><span id="due"></span><button class="btn alt" id="now">Refresh now</button></div>
+<div class="lbl">The demo shows a new reading at once. The monitor updates its screen every 5 minutes, and sooner when the air quality level changes, an alert starts or a pad is touched.</div>
 </div>
 <div class="panel">
-<h2>Connection</h2>
+<h2>Network status</h2>
 <div class="chips" id="cNet"></div>
 <div class="row"><button class="btn alt" id="reboot">Restart monitor</button><button class="btn alt" id="first">First start (no saved WiFi)</button></div>
 </div>
@@ -180,18 +180,18 @@ const missing = window.demoMissing = [];
 const miss = k => { if (!missing.includes(k)) missing.push(k); };
 
 // ---- firmware model (ui_model.h / settings.h)
-const DEF = {frontlight:3,fahrenheit:0,refresh_idx:0,dark:0,span_idx:0,minimal:0,offline:0,cloud:1,led_mode:1,led_level:3,alert:1,pad_led_idx:0,abc_idx:1,us_aqi:0,views_off:2};
+const DEF = {frontlight:3,fahrenheit:0,refresh_idx:1,dark:0,span_idx:0,minimal:0,offline:0,cloud:1,led_mode:1,led_level:3,alert:1,pad_led_idx:0,abc_idx:1,us_aqi:0,views_off:2};
 const FIELD = {1:'frontlight',2:'led_mode',3:'led_level',4:'alert',5:'fahrenheit',6:'refresh_idx',7:'span_idx',8:'dark',9:'minimal',10:'offline',11:'cloud',13:'pad_led_idx',21:'abc_idx',22:'us_aqi'};
 const COUNT = {frontlight:4,led_mode:4,led_level:4,alert:2,fahrenheit:2,refresh_idx:4,span_idx:3,dark:2,minimal:2,offline:2,cloud:2,pad_led_idx:4,abc_idx:6,us_aqi:2};
-const NAMES = {frontlight:['Off','Dim','Soft','Bright'],led_mode:['Off','CO2','PM2.5','GO IAQS'],led_level:['Low','Med','High','Max'],alert:['Off','On'],fahrenheit:['°C','°F'],refresh_idx:['5 s','15 s','30 s','60 s'],span_idx:['1 h','24 h','7 d'],dark:['Light','Dark'],minimal:['Full','Simple'],offline:['Online','Offline'],cloud:['Off','On'],pad_led_idx:['Always on','10 s','30 s','60 s'],abc_idx:['1 d','8 d','30 d','90 d','180 d','Off'],us_aqi:['µg/m³','US AQI']};
-const LABEL = {dark:'Theme',minimal:'Layout',frontlight:'Frontlight',led_mode:'LED bar',led_level:'LED brightness',pad_led_idx:'Pad LEDs',alert:'Unhealthy alert',fahrenheit:'Temperature',us_aqi:'PM2.5 unit',refresh_idx:'Display refresh',span_idx:'Plot span',offline:'Connection',cloud:'Cloud',abc_idx:'CO2 ABC'};
-const ITEMNAME = {0:'Exit',1:'Frontlight',2:'LED bar',3:'LED brightness',4:'Unhealthy alert',5:'Temperature',6:'Display refresh',7:'Plot span',8:'Theme',9:'Layout',10:'Connection',11:'Cloud',12:'WiFi setup',13:'Pad LEDs',14:'Display',15:'Network',16:'Maintenance',17:'Back',18:'Touch test',19:'CO2 calibration',20:'Firmware update',21:'CO2 ABC',22:'PM2.5 unit',23:'Reset settings',24:'Home views',25:'About',26:'Summary',27:'GO IAQS',28:'CO2',29:'PM2.5',30:'CO2 plot',31:'PM2.5 plot',32:'Temp. plot',33:'Humidity plot'};
+const NAMES = {frontlight:['Off','Dim','Soft','Bright'],led_mode:['Off','CO2','PM2.5','GO IAQS'],led_level:['Low','Med','High','Max'],alert:['Off','On'],fahrenheit:['°C','°F'],refresh_idx:['1 min','5 min','15 min','1 h'],span_idx:['1 h','24 h','7 d'],dark:['Light','Dark'],minimal:['Full','Simple'],offline:['Off','On'],cloud:['Off','On'],pad_led_idx:['Always on','10 s','30 s','60 s'],abc_idx:['1 d','8 d','30 d','90 d','180 d','Off'],us_aqi:['µg/m³','US AQI']};
+const LABEL = {dark:'Theme',minimal:'Layout',frontlight:'Frontlight',led_mode:'LED bar',led_level:'LED brightness',pad_led_idx:'Pad LEDs',alert:'Unhealthy alert',fahrenheit:'Temperature',us_aqi:'PM2.5 unit',refresh_idx:'Display refresh',span_idx:'Plot span',offline:'Offline mode',cloud:'Cloud',abc_idx:'CO2 ABC'};
+const ITEMNAME = {0:'Exit',1:'Frontlight',2:'LED bar',3:'LED brightness',4:'Unhealthy alert',5:'Temperature',6:'Display refresh',7:'Plot span',8:'Theme',9:'Layout',10:'Offline mode',11:'Cloud',12:'WiFi setup',13:'Pad LEDs',14:'Display',15:'Network',16:'Maintenance',17:'Back',18:'Touch test',19:'CO2 calibration',20:'Firmware update',21:'CO2 ABC',22:'PM2.5 unit',23:'Reset settings',24:'Home views',25:'About',26:'Summary',27:'GO IAQS',28:'CO2',29:'PM2.5',30:'CO2 plot',31:'PM2.5 plot',32:'Temp. plot',33:'Humidity plot'};
 const GROUPS = [[0,14,15,16],[17,8,9,24,1,2,3,13,4,5,22,6,7],[17,12,10,11],[17,25,20,19,21,18,23],[17,26,27,28,29,30,31,32,33]];
 const CONFIRM = [10,11,9,19,20,23];
 const VIEWNAME = ['Summary','GO IAQS score','CO2','PM2.5','CO2 plot','PM2.5 plot','Temperature plot','Humidity plot'];
 const NV = VIEWNAME.length;
 const REL = ['111101110','111101100','100001000','101000100','100011001','101010101','110010001','100010001','100000001'];
-const REFRESH_S = [5,15,30,60], PAD_S = [0,10,30,60], LED_BRIGHT = [51,128,191,255];
+const PAD_S = [0,10,30,60], LED_BRIGHT = [51,128,191,255];
 const NETS = [['Connected',7],['Connecting to the server',4],['Server lost',6],['Not registered',5],['No WiFi',2]];
 const CO2_BAND = ['#00e400','#00e400','#ffff00','#ff7e00','#ff7e00','#ff0000','#ff0000','#8f3f97','#7e0023'];
 
@@ -202,7 +202,7 @@ let saved = true;                          // a WiFi network is saved
 let ci = 1, pi = 1, net = 7;               // readings (CO2 742, PM2.5 12) and the chosen network
 let slot = -1, grades = {co2:0, pm:0};
 let awayRose = 0;                          // metrics that rose while another page was open
-let lastData = 0, busy = false, alert = null, cal = null, upd = null, portal = 0, ledSeq = null, lastTouch = Date.now();
+let newData = false, busy = false, alert = null, cal = null, upd = null, portal = 0, ledSeq = null, lastTouch = Date.now();
 let token = 0;
 let flow = 0;                              // the start-up or restart that runs
 
@@ -325,7 +325,7 @@ function factoryReset(){
   setTimeout(() => { if (my !== flow) return; S = {...DEF}; syncSets(); net = 2; saved = false; syncChips(); log('Settings erased, WiFi forgotten'); boot(); }, 2000);
 }
 function restart(){
-  log(`Middle: Connection ${S.offline ? 'Offline' : 'Online'}, the monitor restarts`);
+  log(`Offline mode ${S.offline ? 'On' : 'Off'}, the monitor restarts`);
   busy = true; show(frameOf(`R${S.minimal}.${S.offline}`), 'fast');
   const my = ++flow;
   setTimeout(() => { if (my === flow) boot(); }, 2000);
@@ -344,7 +344,7 @@ function boot(){
   const next = () => {
     if (my !== flow) return;
     if (i === steps.length) { 
-      busy = false; ledSeq = null; lastData = lastTouch = Date.now(); grades = {co2:0, pm:0}; slot = -1;
+      busy = false; ledSeq = null; lastTouch = Date.now(); grades = {co2:0, pm:0}; slot = -1;
       if (ask) { Object.assign(st, {screen:'confirm', citem:12, yes:1, fromBoot:1}); return draw('full', 'Start-up done, no saved network: set up WiFi?'); }
       st.screen = 'home'; return draw('full', 'Start-up done: Home');
     }
@@ -417,23 +417,22 @@ function compose(){
   }
   return {bits: out, rects};
 }
-// ui.cpp view_marks(): one 8 px square per view shown, the current one a bar
-// twice as wide, centred at the top, or further left to end 5 px before the
+// ui.cpp view_marks(): one 8 px square per view shown, the current one filled,
+// centred at the top, or further left to end 5 px before the
 // high mark. The header frame holds the marks of all views; they are cleared
 // and drawn for the views shown.
 const HIGH_W = [0, 43, 53, 89]; // width of the high mark by highMark()
 function viewMarks(bits){
   const px = (x, y, on) => { const i = y * 32 + (x >> 3), b = 0x80 >> (x & 7); bits[i] = on ? bits[i] | b : bits[i] & ~b; };
   const right = W - HIGH_W[highMark()] - 5, left = w => Math.min((W - w) >> 1, right - w);
-  const all = (NV - 1) * 12 + 16, x0 = left(all);
+  const all = NV * 12 - 4, x0 = left(all);
   for (let y = 2; y < 10; y++) for (let x = x0; x < x0 + all; x++) px(x, y, 0);
   const vs = [...Array(NV).keys()].filter(shown);
-  let x = left((vs.length - 1) * 12 + 16);
+  let x = left(vs.length * 12 - 4);
   for (const v of vs) {
-    const w = v === st.view ? 16 : 8;
-    for (let y = 2; y < 10; y++) for (let i = 0; i < w; i++)
-      px(x + i, y, v === st.view || y === 2 || y === 9 || i === 0 || i === w - 1);
-    x += w + 4;
+    for (let y = 2; y < 10; y++) for (let i = 0; i < 8; i++)
+      px(x + i, y, v === st.view || y === 2 || y === 9 || i === 0 || i === 7);
+    x += 12;
   }
 }
 function invertArea(bits, rects, mask){
@@ -486,10 +485,15 @@ function paint(bits, invert, late){
 // screen alone. GREY_MS is an estimate, not a measured time.
 const GREY_MS = 400;
 let greyShown = '', showEnd = 0; // showEnd: new readings wait for the running refresh
+// Home clears afterimages with a full refresh after 20 partial or fast ones, 5 s
+// or more after the last flash (epaper::full_due).
+let ops = 0, lastFlash = 0;
 function show(bits, mode){
   if (bits === null || bits === undefined) return 0;
   if (typeof bits === 'number') bits = frames.subarray(bits * FB, bits * FB + FB);
   const dark = !!S.dark, my = ++token;
+  ops = mode === 'full' ? 0 : ops + 1;
+  if (mode === 'full' || mode === 'fast') lastFlash = Date.now();
   const part = mode === 'partial' || !mode, plane = bits.subarray(FB / 2), has = plane.some(b => b);
   const key = has ? +dark + plane.join() : '', late = has && !(part && key === greyShown);
   greyShown = key;
@@ -512,6 +516,8 @@ function draw(mode, msg){
   if (repeating && mode === 'fast') { mode = 'partial'; deferredFast = true; }
   if (msg) log(msg);
   if (busy) return;
+  newData = false;
+  if (st.screen === 'home' && ops >= 20 && Date.now() - lastFlash >= 5000 && !deferredFast) mode = 'full';
   if (st.screen === 'home' && !alert) {
     const rose = alertUpdate();
     if (rose && S.alert) {
@@ -639,7 +645,7 @@ function pageName(p){
 }
 function details(){
   return [`Screen: ${pageName(st)}${alert ? ' (unhealthy alert)' : ''}`, `Layout: ${NAMES.minimal[S.minimal]}`, `Theme: ${NAMES.dark[S.dark]}`,
-    `CO2: ${M.co2[ci]} ppm`, `PM2.5: ${M.pm[pi]} µg/m³`, `Connection: ${S.offline ? 'Offline' : NETS.find(x => x[1] === net)[0]}`].join(' | ');
+    `CO2: ${M.co2[ci]} ppm`, `PM2.5: ${M.pm[pi]} µg/m³`, `Network: ${S.offline ? 'Offline' : NETS.find(x => x[1] === net)[0]}`].join(' | ');
 }
 // Every screen that details() can name.
 const SCREENS = [{screen:'boot'}, {screen:'touch'}, {screen:'about'}, {screen:'choice'}, {screen:'wifi'}, {screen:'wifi', hot:1},
@@ -652,8 +658,9 @@ const SCREENS = [{screen:'boot'}, {screen:'touch'}, {screen:'about'}, {screen:'c
 function readDetails(text){
   const f = {}, rose = / \(unhealthy alert\)$/;
   for (const x of String(text).split(' | ')) { const i = x.indexOf(': '); f[x.slice(0, i)] = x.slice(i + 2); }
-  const name = f.Screen || '', page = SCREENS.find(p => pageName(p) === name.replace(rose, ''));
-  const offline = +(f.Connection === 'Offline'), n = offline ? 7 : (NETS.find(x => x[0] === f.Connection) || [])[1];
+  f.Network ??= f.Connection; // the name in older comments, also of Offline mode
+  const name = (f.Screen || '').replace(/Connection$/, 'Offline mode'), page = SCREENS.find(p => pageName(p) === name.replace(rose, ''));
+  const offline = +(f.Network === 'Offline'), n = offline ? 7 : (NETS.find(x => x[0] === f.Network) || [])[1];
   const at = (list, v) => list.indexOf(parseFloat(v));
   const r = {page, rose:rose.test(name), minimal:NAMES.minimal.indexOf(f.Layout), dark:NAMES.dark.indexOf(f.Theme), ci:at(M.co2, f.CO2), pi:at(M.pm, f['PM2.5']), offline, net:n};
   return page && n && Math.min(r.minimal, r.dark, r.ci, r.pi) >= 0 ? r : null;
@@ -683,7 +690,7 @@ function openScreen(r){
   setState(r, S);
   if (net !== 2) saved = true;
   if (r.rose) { S.alert = 1; grades = {co2:0, pm:0}; } else alertUpdate();
-  lastData = lastTouch = Date.now();
+  lastTouch = Date.now();
   syncSets(); syncChips();
   if (r.page.screen === 'boot') boot();
   else draw('partial', `Opened from a comment: ${pageName(st)}`);
@@ -777,11 +784,13 @@ const pmCol = v => v <= 9 ? '#00e400' : v <= 35 ? '#ffff00' : v <= 55 ? '#ff7e00
 function syncChips(){
   chips($('cCo2'), M.co2.map((v, i) => [String(v), i, co2Col(v)]), () => ci, i => { ci = i; reading(`CO2 now ${M.co2[i]} ppm`); });
   chips($('cPm'), M.pm.map((v, i) => [String(v), i, pmCol(v)]), () => pi, i => { pi = i; reading(`PM2.5 now ${M.pm[i]} µg/m³`); });
-  chips($('cNet'), NETS, () => net, v => { net = v; if (v !== 2) saved = true; log(`Connection: ${NETS.find(x => x[1] === v)[0]}${S.offline ? ' (offline mode is on)' : ''}`); if (st.screen === 'home' && !alert) draw('partial'); updLeds(); });
+  chips($('cNet'), NETS, () => net, v => { net = v; if (v !== 2) saved = true; log(`Network: ${NETS.find(x => x[1] === v)[0]}${S.offline ? ' (offline mode is on)' : ''}`); if (st.screen === 'home' && !alert) draw('partial'); updLeds(); });
 }
-// A new reading: the LED bar follows at once, the screen at its next refresh.
+// A new reading: the LED bar follows at once, the screen when the running
+// refresh has ended.
 function reading(msg){
   log(msg);
+  newData = true;
   updLeds();
   if (alert) alertJoin();
   else if (st.screen !== 'home' && !busy) awayRose |= alertUpdate();
@@ -801,9 +810,8 @@ $('sets').onchange = e => {
 $('defs').onclick = () => { const off = S.offline; S = {...DEF}; syncSets(); log('Default settings'); if (off) restart(); else draw('full'); padLeds(); };
 $('reboot').onclick = () => { log('Restart'); boot(); };
 $('first').onclick = () => { S.offline = 0; syncSets(); net = 2; saved = false; syncChips(); log('First start'); boot(); };
-$('now').onclick = () => { lastData = 0; };
 
-// Display refresh, the return to Home after 60 s without a touch (ui_model::
+// New readings on Home, the return to Home after 60 s without a touch (ui_model::
 // idle_home) and the running LEDs.
 setInterval(() => {
   if (st.screen === 'home') awayRose = 0;
@@ -813,9 +821,7 @@ setInterval(() => {
     awayRose = 0; st.screen = 'home'; st.fromBoot = 0;
     draw('full', 'No touch for 60 s: back to Home');
   }
-  const left = Math.max(0, Math.ceil((lastData + REFRESH_S[S.refresh_idx] * 1000 - Date.now()) / 1000));
-  if (st.screen === 'home' && !busy && !alert && left === 0 && Date.now() > showEnd) { lastData = Date.now(); draw('partial'); }
-  $('due').textContent = st.screen === 'home' ? `Next refresh in ${left} s` : 'Updates on Home only';
+  if (newData && st.screen === 'home' && !busy && !alert && Date.now() > showEnd) draw('partial');
 }, 250);
 setInterval(() => { ledTick++; updLeds(); padLeds(); }, 200);
 
